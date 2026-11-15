@@ -1,0 +1,14 @@
+# jamais de clés ni de données téléchargées dans un dépôt
+cles/
+donnees/
+.venv/
+feuilles/*.tsv
+feuilles/*.tmp
+__pycache__/
+journal/
+# feuilles de Merkle : l'image complète pèse 670 Mo ; elles se recalculent depuis la DILA
+feuilles/
+# l'applet et le plist réel contiennent des chemins de la machine ; voir launchd/*.example
+launchd/*.app/
+launchd/com.code-bonobo.legi-ancrage.plist
+.DS_Store

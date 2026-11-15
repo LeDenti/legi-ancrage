@@ -1,0 +1,80 @@
+#!/bin/zsh
+# ancrage_quotidien.sh — passage lancé par launchd toutes les 30 min (et à 21 h 30).
+# Idempotent : regarde ce que la DILA a mis en ligne, traite chaque livraison
+# (freeze ou mise à jour) pas encore empreinte, ancre les racines manquantes
+# sur le testnet XRPL, met à jour le README. Ne fait rien si rien de neuf.
+# Aucun secret ici : les clés restent dans cles/ (lues par ancre.py seulement).
+set -u
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8
+# Dossier du script (zsh : ${0:A:h}), ou LEGI_ANCRAGE_DIR s'il est fourni.
+D=${LEGI_ANCRAGE_DIR:-${0:A:h}}
+J=$D/journal
+LOG=$J/ancrage-quotidien.log
+PY=$D/.venv/bin/python
+URL=https://echanges.dila.gouv.fr/OPENDATA/LEGI/
+mkdir -p "$J" "$D/donnees"
+log() { print -r -- "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG" }
+
+# Un seul passage à la fois ; un verrou de plus de 4 h est un cadavre.
+LOCK=$J/.verrou
+if ! mkdir "$LOCK" 2>/dev/null; then
+  if [ -n "$(find "$LOCK" -maxdepth 0 -mmin +240 2>/dev/null)" ]; then
+    rmdir "$LOCK" 2>/dev/null; mkdir "$LOCK" 2>/dev/null || exit 0
+  else
+    exit 0
+  fi
+fi
+trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+
+date '+%Y-%m-%d %H:%M:%S' > "$J/dernier_passage"
+[ -x "$PY" ] || { log "ERREUR : $PY absent (créer le venv, voir README §8)"; exit 1 }
+
+liste=$(curl -sS -m 60 "$URL") || { log "liste DILA injoignable (réessai au prochain passage)"; exit 0 }
+archives=($(print -r -- "$liste" | grep -oE '(Freemium_legi_global|LEGI)_[0-9]{8}-[0-9]{6}\.tar\.gz' | sort -u))
+[ ${#archives} -gt 0 ] || { log "liste DILA lue mais vide ?"; exit 0 }
+
+# Livraisons pas encore empreintes (absentes de mesures.json).
+nouvelles=()
+for f in $archives; do
+  grep -q "\"$f\"" "$D/mesures.json" 2>/dev/null || nouvelles+=("$f")
+done
+[ ${#nouvelles} -gt 0 ] || exit 0
+
+telecharge() {  # $1 = nom d'archive ; reprend un téléchargement interrompu
+  local f=$1 p="$D/donnees/$1.part"
+  if [ ! -s "$D/donnees/$f" ]; then
+    log "téléchargement de $f"
+    curl -sS -m 14400 -C - -o "$p" "$URL$f" || { log "échec du téléchargement de $f"; return 1 }
+    mv "$p" "$D/donnees/$f"
+  fi
+  if ! gzip -t "$D/donnees/$f" 2>>"$LOG"; then
+    log "archive corrompue : $f, supprimée"; rm -f "$D/donnees/$f"; return 1
+  fi
+}
+
+# On recalcule chaque jour touché avec TOUTES ses archives (un freeze et la
+# mise à jour du même jour forment un seul arbre).
+jours=($(for f in $nouvelles; do print -r -- "$f" | grep -oE '[0-9]{8}' | head -1; done | sort -u))
+fait=0
+for jour in $jours; do
+  du_jour=()
+  for f in $archives; do
+    case "$f" in *_${jour}-*) telecharge "$f" && du_jour+=("$D/donnees/$f");; esac
+  done
+  [ ${#du_jour} -gt 0 ] || continue
+  log "empreintes du jour $jour : ${du_jour[*]:t}"
+  if "$PY" -I "$D/empreintes.py" "${du_jour[@]}" >> "$LOG" 2>&1; then
+    fait=1
+  else
+    log "échec d'empreintes.py pour $jour"
+  fi
+done
+
+if [ $fait = 1 ]; then
+  log "ancrage des racines manquantes sur le testnet"
+  "$PY" -I "$D/ancre.py" >> "$LOG" 2>&1 || log "échec d'ancre.py"
+  "$PY" -I "$D/maj_readme.py" >> "$LOG" 2>&1 || log "échec de maj_readme.py"
+  log "passage terminé"
+fi
+exit 0

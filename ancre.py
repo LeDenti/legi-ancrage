@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+ancre.py — ancre chaque racine de Merkle quotidienne sur le testnet XRPL.
+
+Usage :
+    python3 -I ancre.py [--jours 2026-11-09 2026-11-10 ...] [--force]
+
+Pour chaque ligne de racines.jsonl non encore ancrée (voir ancrages.jsonl),
+envoie un Payment de 1 drop du compte testnet vers lui-même, avec un mémo :
+    MemoType   = "legi/racine/<jour>"
+    MemoData   = racine (32 octets, hex)
+    MemoFormat = "text/plain"
+Le registre XRP refuse un paiement XRP à soi-même (temREDUNDANT) : le drop
+part donc vers un second compte testnet « registre », créé au même moment
+(sa clé est aussi dans cles/). L'émetteur, le mémo et l'horodatage du ledger
+sont ce qui compte ; la destination n'est qu'un puits de 1 drop.
+
+La clé du compte est créée au robinet testnet à la première exécution et
+rangée dans cles/testnet.json (hors git, permissions 600). Elle n'est jamais
+affichée : seule l'adresse publique est imprimée.
+
+Testnet seulement : rien de ce script ne touche le mainnet.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import stat
+import sys
+
+from xrpl.clients import JsonRpcClient
+from xrpl.models.requests import Tx
+from xrpl.models.transactions import Memo, Payment
+from xrpl.transaction import submit_and_wait
+from xrpl.wallet import Wallet, generate_faucet_wallet
+
+TESTNET = "https://s.altnet.rippletest.net:51234/"
+ICI = os.path.dirname(os.path.abspath(__file__))
+DOSSIER_CLES = os.path.join(ICI, "cles")
+FICHIER_CLES = os.path.join(DOSSIER_CLES, "testnet.json")
+FICHIER_RACINES = os.path.join(ICI, "racines.jsonl")
+FICHIER_ANCRAGES = os.path.join(ICI, "ancrages.jsonl")
+
+
+def journal(s):
+    print(s, file=sys.stderr, flush=True)
+
+
+def charger_ou_creer_cles(client):
+    """Retourne {"ancreur": Wallet, "registre": Wallet|None}. Jamais de seed affiché."""
+    os.makedirs(DOSSIER_CLES, exist_ok=True)
+    os.chmod(DOSSIER_CLES, stat.S_IRWXU)
+    if os.path.exists(FICHIER_CLES):
+        with open(FICHIER_CLES, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        ancreur = Wallet.from_seed(d["ancreur"]["seed"])
+        registre = Wallet.from_seed(d["registre"]["seed"]) if d.get("registre") else None
+        journal(f"compte ancreur : {ancreur.classic_address}")
+        return {"ancreur": ancreur, "registre": registre}
+    journal("création du compte testnet au robinet (une seule fois)…")
+    ancreur = generate_faucet_wallet(client, debug=False)
+    registre = generate_faucet_wallet(client, debug=False)
+    d = {
+        "reseau": "xrpl-testnet",
+        "cree_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "ancreur": {"address": ancreur.classic_address, "seed": ancreur.seed},
+        "registre": {"address": registre.classic_address, "seed": registre.seed},
+    }
+    with open(os.open(FICHIER_CLES, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2)
+    journal(f"compte ancreur : {ancreur.classic_address}")
+    journal(f"compte registre : {registre.classic_address}")
+    return {"ancreur": ancreur, "registre": registre}
+
+
+def lire_jsonl(chemin):
+    if not os.path.exists(chemin):
+        return []
+    with open(chemin, "r", encoding="utf-8") as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def memo_pour(jour, racine_hex):
+    return Memo(
+        memo_type=("legi/racine/" + jour).encode("utf-8").hex().upper(),
+        memo_data=racine_hex.upper(),
+        memo_format=b"text/plain".hex().upper(),
+    )
+
+
+def ancrer(client, cles, jour, racine_hex):
+    ancreur = cles["ancreur"]
+    # Le registre XRP refuse un paiement XRP de soi à soi (temREDUNDANT, bloqué
+    # dès le modèle par xrpl-py). Le drop part donc vers le compte « registre ».
+    destinations = []
+    if cles["registre"] is not None:
+        destinations.append(cles["registre"].classic_address)
+    else:
+        destinations.append(ancreur.classic_address)
+    derniere_erreur = None
+    for destination in destinations:
+        try:
+            tx = Payment(
+                account=ancreur.classic_address,
+                destination=destination,
+                amount="1",
+                memos=[memo_pour(jour, racine_hex)],
+            )
+            reponse = submit_and_wait(tx, client, ancreur)
+        except Exception as e:  # xrpl-py refuse le paiement XRP à soi-même avant soumission
+            derniere_erreur = str(e)
+            journal(f"  {jour} vers {destination} refusé : {derniere_erreur[:120]}")
+            continue
+        r = reponse.result
+        code = (r.get("meta") or {}).get("TransactionResult")
+        if code != "tesSUCCESS":
+            derniere_erreur = f"résultat {code}"
+            journal(f"  {jour} vers {destination} : {derniere_erreur}")
+            continue
+        return {
+            "jour": jour,
+            "racine": racine_hex,
+            "reseau": "xrpl-testnet",
+            "tx": r.get("hash"),
+            "ledger_index": r.get("ledger_index"),
+            "compte": ancreur.classic_address,
+            "destination": destination,
+            "a_soi_meme": destination == ancreur.classic_address,
+            "memo_type": "legi/racine/" + jour,
+            "frais_drops": r.get("tx_json", r).get("Fee"),
+            "date_ledger": r.get("close_time_iso") or r.get("date"),
+            "ancre_le": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        }
+    raise SystemExit(f"ancrage impossible pour {jour} : {derniere_erreur}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--jours", nargs="*", help="ne traiter que ces jours (AAAA-MM-JJ)")
+    p.add_argument("--force", action="store_true", help="ré-ancrer même si déjà ancré")
+    a = p.parse_args()
+
+    client = JsonRpcClient(TESTNET)
+    cles = charger_ou_creer_cles(client)
+    racines = {r["jour"]: r for r in lire_jsonl(FICHIER_RACINES)}
+    ancrages = lire_jsonl(FICHIER_ANCRAGES)
+    deja = {x["jour"]: x for x in ancrages}
+
+    jours = sorted(a.jours) if a.jours else sorted(racines)
+    for jour in jours:
+        if jour not in racines:
+            journal(f"{jour} : pas de racine dans racines.jsonl, ignoré")
+            continue
+        r = racines[jour]
+        if jour in deja and not a.force and deja[jour]["racine"] == r["racine"]:
+            journal(f"{jour} : déjà ancré ({deja[jour]['tx']})")
+            continue
+        if jour in deja and deja[jour]["racine"] != r["racine"]:
+            journal(f"{jour} : la racine a changé depuis l'ancrage {deja[jour]['tx']} ; nouvel ancrage")
+        journal(f"{jour} : ancrage de {r['racine']} ({r['feuilles']} feuilles)…")
+        x = ancrer(client, cles, jour, r["racine"])
+        x["feuilles"] = r["feuilles"]
+        ancrages.append(x)
+        with open(FICHIER_ANCRAGES, "a", encoding="utf-8") as f:
+            f.write(json.dumps(x, ensure_ascii=False) + "\n")
+        journal(f"{jour} : tx {x['tx']} ledger {x['ledger_index']}")
+
+
+if __name__ == "__main__":
+    main()
