@@ -39,7 +39,9 @@ The normalised text is the content of `BLOC_TEXTUEL/CONTENU`: every tag boundary
 
 ## Anchors so far (testnet)
 
-Anchoring account: `rD1WDd7X4dEjaTDJ1UXPyBzUpiSiZbTGrX`. Every transaction can be read at `https://testnet.xrpl.org/transactions/<hash>`. The full list, kept up to date by the daily run, is in [`ancrages.jsonl`](ancrages.jsonl) and in the table of the French [README](README.md#3-ancrage-sur-le-testnet-xrpl-ancrepy).
+Anchoring account: `rahtLBbNdRHKT7FfvxcRXPkzptGUAkd8Dh` (since 3 December 2026).
+
+**Testnet reset.** The XRPL testnet was wiped between 25 and 26 November 2026: the former account `rD1WDd7X4dEjaTDJ1UXPyBzUpiSiZbTGrX` and its 20 anchoring transactions (8-25 Nov) no longer exist. `ancre.py` now detects this on its own: it archives the old keys and anchors ([`ancrages-testnet-efface-2026-12-03.jsonl`](ancrages-testnet-efface-2026-12-03.jsonl), kept as history), creates fresh faucet accounts and re-anchors every root; each reset is logged in [`reinitialisations.jsonl`](reinitialisations.jsonl). New anchors carry the re-anchoring date. For the original date of the 8-23 Nov roots, the copy stored on Arweave on 24 November remains: transaction `qZRLrgFaw-RFCwJuXtmRArdCs8uOmndn7EFKpEgPJkc`. Every transaction can be read at `https://testnet.xrpl.org/transactions/<hash>`. The full list, kept up to date by the daily run, is in [`ancrages.jsonl`](ancrages.jsonl) and in the table of the French [README](README.md#3-ancrage-sur-le-testnet-xrpl-ancrepy).
 
 ## Run it
 

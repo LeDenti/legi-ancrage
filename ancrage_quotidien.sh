@@ -39,7 +39,14 @@ nouvelles=()
 for f in $archives; do
   grep -q "\"$f\"" "$D/mesures.json" 2>/dev/null || nouvelles+=("$f")
 done
-[ ${#nouvelles} -gt 0 ] || exit 0
+if [ ${#nouvelles} -eq 0 ]; then
+  # Rule in force (~/legi-verifie): publish newly anchored days, and retry a publication
+  # that failed. Runs on every passage; it does nothing when the site is up to date.
+  if [ -x "$HOME/legi-verifie/outils/maj_quotidienne.sh" ]; then
+    "$HOME/legi-verifie/outils/maj_quotidienne.sh" || log "Rule in force : échec de la publication (voir ~/legi-verifie/journal/maj.log)"
+  fi
+  exit 0
+fi
 
 telecharge() {  # $1 = nom d'archive ; reprend un téléchargement interrompu
   local f=$1 p="$D/donnees/$1.part"
@@ -76,5 +83,10 @@ if [ $fait = 1 ]; then
   "$PY" -I "$D/ancre.py" >> "$LOG" 2>&1 || log "échec d'ancre.py"
   "$PY" -I "$D/maj_readme.py" >> "$LOG" 2>&1 || log "échec de maj_readme.py"
   log "passage terminé"
+fi
+# Rule in force (~/legi-verifie): publish newly anchored days, and retry a publication
+# that failed. Runs on every passage; it does nothing when the site is up to date.
+if [ -x "$HOME/legi-verifie/outils/maj_quotidienne.sh" ]; then
+  "$HOME/legi-verifie/outils/maj_quotidienne.sh" || log "Rule in force : échec de la publication (voir ~/legi-verifie/journal/maj.log)"
 fi
 exit 0
