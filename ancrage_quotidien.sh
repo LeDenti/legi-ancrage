@@ -84,6 +84,11 @@ if [ $fait = 1 ]; then
   "$PY" -I "$D/maj_readme.py" >> "$LOG" 2>&1 || log "échec de maj_readme.py"
   log "passage terminé"
 fi
+# Arweave : copie de chaque racine ancrée (offre gratuite, publique et permanente). Ne fait rien
+# quand tout est déjà copié ; s'arrête plutôt que de payer.
+if [ -f "$D/arweave/copie_arweave.mjs" ] && [ -d "$D/arweave/node_modules" ]; then
+  /opt/homebrew/bin/node "$D/arweave/copie_arweave.mjs" >> "$LOG" 2>&1 || log "échec de la copie Arweave"
+fi
 # Rule in force (~/legi-verifie): publish newly anchored days, and retry a publication
 # that failed. Runs on every passage; it does nothing when the site is up to date.
 if [ -x "$HOME/legi-verifie/outils/maj_quotidienne.sh" ]; then

@@ -12,3 +12,6 @@ feuilles/
 launchd/*.app/
 launchd/com.code-bonobo.legi-ancrage.plist
 .DS_Store
+
+# copie Arweave : dépendances npm (réinstallables), la clé est dans cles/
+arweave/node_modules/

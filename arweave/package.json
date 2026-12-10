@@ -1,0 +1,1 @@
+{ "name": "legi-ancrage-arweave", "private": true, "type": "module", "dependencies": { "@ardrive/turbo-sdk": "2.2.0", "arweave": "1.15.7" } }

@@ -59,6 +59,9 @@ vigueur ; la balise `VERSIONS` relie entre elles les versions d'un même article
 | Mise à jour `LEGI_20261204-215915` | 12 430 106 o | 3 630 | 793 | 207 |
 | Mise à jour `LEGI_20261205-212714` | 1 798 587 o | 453 | 134 | 125 |
 | Mise à jour `LEGI_20261206-205548` | 728 968 o | 223 | 94 | 75 |
+| Mise à jour `LEGI_20261207-212957` | 19 168 655 o | 4 462 | 955 | 238 |
+| Mise à jour `LEGI_20261208-215442` | 21 029 514 o | 5 073 | 796 | 230 |
+| Mise à jour `LEGI_20261209-215857` | 8 785 549 o | 3 286 | 1 618 | 331 |
 
 Dans le freeze :
 
@@ -130,6 +133,8 @@ Les clés sont créées au robinet testnet à la première exécution et rangée
 
 Compte ancreur testnet : `rahtLBbNdRHKT7FfvxcRXPkzptGUAkd8Dh` (depuis le 03/12/2026).
 
+**Copie Arweave de chaque racine (depuis le 10/12/2026).** Après l'ancrage, `arweave/copie_arweave.mjs` dépose sur Arweave une petite fiche JSON par jour (racine, feuilles, transaction XRPL), dans l'offre gratuite du service Turbo (environ 625 octets ; le script s'arrête plutôt que de payer). Les identifiants sont dans [`arweave.jsonl`](arweave.jsonl). Arweave garde la date d'envoi même si le testnet est de nouveau effacé.
+
 **Remise à zéro du testnet (constatée le 03/12/2026).** Le testnet XRPL a été effacé entre le 25/11 au soir et le 26/11 : l'ancien compte `rD1WDd7X4dEjaTDJ1UXPyBzUpiSiZbTGrX` et ses 20 transactions d'ancrage (08→25/11) n'existent plus. `ancre.py` détecte désormais ce cas tout seul : il archive les anciennes clés et les anciens ancrages ([`ancrages-testnet-efface-2026-12-03.jsonl`](ancrages-testnet-efface-2026-12-03.jsonl), gardés comme historique), crée des comptes neufs au robinet et ré-ancre toutes les racines ; chaque remise à zéro est notée dans [`reinitialisations.jsonl`](reinitialisations.jsonl). Les nouveaux ancrages portent la date du ré-ancrage. Pour la date d'origine des racines du 08 au 23/11, il reste la copie déposée sur Arweave le 24/11 : transaction `qZRLrgFaw-RFCwJuXtmRArdCs8uOmndn7EFKpEgPJkc`.
 
 | Jour (livraison DILA) | Feuilles | Racine de Merkle | Transaction testnet | Ledger | Clos le |
@@ -163,6 +168,9 @@ Compte ancreur testnet : `rahtLBbNdRHKT7FfvxcRXPkzptGUAkd8Dh` (depuis le 03/12/2
 | 2026-12-04 (LEGI_20261204-215915) | 3 630 | `a56913d8f2d6e60e401cf6350af284b1483e058778084eb495fa78f8bf84dea1` | `00854D05EE0E08EC29C83917B13E845B7F53BC48652FB64A26C7BE7F02A2430B` | 228804 | 2026-12-04T21:30:20Z |
 | 2026-12-05 (LEGI_20261205-212714) | 453 | `ab25d035cbc87e559f4d03adfcdf4b94d64de61bc6d655971b80381574836e60` | `EB696665F065D903F4DF9D4BCF3586B9DA0B3444F18F646DA5E551A4E4D62DFC` | 253632 | 2026-12-05T20:30:21Z |
 | 2026-12-06 (LEGI_20261206-205548) | 223 | `df6db5932355d4b752f6a12c9d63dd0b2681016cf8950c887f5276c3871c4e7c` | `2EDF9B491A5AB341E6DF3F70E5A8AA873EFCAB2864545678577D8DD26542FB43` | 279407 | 2026-12-06T20:30:21Z |
+| 2026-12-07 (LEGI_20261207-212957) | 4 462 | `0fab0ba49bf981af3cb79ba6c27749cf23dac67aee7de28a50322b5e6681b16d` | `167AF9BF850D57AC06161C020F44C85647B2796CCADBDF011AC87B136E38F326` | 305632 | 2026-12-07T21:00:30Z |
+| 2026-12-08 (LEGI_20261208-215442) | 5 073 | `04af2f95590d031692f28dc6245177abcd3d5cb7eabf0c082a20b7c5d26eddb0` | `9FCB3F3EE3D0DF8A390CBEBF6D7E3198E9FAF14990B39135A98A7364F0E8565A` | 331335 | 2026-12-08T21:00:21Z |
+| 2026-12-09 (LEGI_20261209-215857) | 3 286 | `9c9d6e002761748130742cfc4fa36ffe0b1ba3811783be2298e2de61ae9e8097` | `F09D0011F153FD88AC11844A8D75D491109175CA102746E3E61BDBB297E6E758` | 357224 | 2026-12-09T21:30:50Z |
 
 Chaque transaction se lit sur <https://testnet.xrpl.org/transactions/HASH>.
 Le détail est dans [`ancrages.jsonl`](ancrages.jsonl).

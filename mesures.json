@@ -810,7 +810,85 @@
       "versions_sans_fin": 93,
       "versions_sans_texte": 0,
       "xml_illisibles": 0
+    },
+    "LEGI_20261207-212957.tar.gz": {
+      "articles_distincts": 955,
+      "debut_max": "2999-01-01",
+      "debut_min": "1804-03-21",
+      "etats": {
+        "?": 86,
+        "ABROGE": 109,
+        "ABROGE_DIFF": 63,
+        "MODIFIE": 3353,
+        "MODIFIE_MORT_NE": 106,
+        "PERIME": 4,
+        "TRANSFERE": 11,
+        "VIGUEUR": 658,
+        "VIGUEUR_DIFF": 72
+      },
+      "fichiers_article_ignores": 0,
+      "jour": "2026-12-07",
+      "membres_tar": 14288,
+      "octets": 19168655,
+      "secondes": 1.9,
+      "textes_versions": 238,
+      "versions": 4462,
+      "versions_sans_fin": 816,
+      "versions_sans_texte": 0,
+      "xml_illisibles": 0
+    },
+    "LEGI_20261208-215442.tar.gz": {
+      "articles_distincts": 796,
+      "debut_max": "2999-01-01",
+      "debut_min": "1804-03-21",
+      "etats": {
+        "?": 23,
+        "ABROGE": 78,
+        "ABROGE_DIFF": 34,
+        "MODIFIE": 4094,
+        "MODIFIE_MORT_NE": 134,
+        "PERIME": 4,
+        "TRANSFERE": 8,
+        "VIGUEUR": 666,
+        "VIGUEUR_DIFF": 32
+      },
+      "fichiers_article_ignores": 0,
+      "jour": "2026-12-08",
+      "membres_tar": 14423,
+      "octets": 21029514,
+      "secondes": 2.2,
+      "textes_versions": 230,
+      "versions": 5073,
+      "versions_sans_fin": 720,
+      "versions_sans_texte": 0,
+      "xml_illisibles": 0
+    },
+    "LEGI_20261209-215857.tar.gz": {
+      "articles_distincts": 1618,
+      "debut_max": "2999-01-01",
+      "debut_min": "1804-03-21",
+      "etats": {
+        "?": 69,
+        "ABROGE": 660,
+        "ABROGE_DIFF": 21,
+        "MODIFIE": 1595,
+        "MODIFIE_MORT_NE": 51,
+        "PERIME": 3,
+        "TRANSFERE": 4,
+        "VIGUEUR": 854,
+        "VIGUEUR_DIFF": 29
+      },
+      "fichiers_article_ignores": 0,
+      "jour": "2026-12-09",
+      "membres_tar": 12529,
+      "octets": 8785549,
+      "secondes": 1.1,
+      "textes_versions": 331,
+      "versions": 3286,
+      "versions_sans_fin": 952,
+      "versions_sans_texte": 0,
+      "xml_illisibles": 0
     }
   },
-  "total_versions_toutes_archives": 1894612
+  "total_versions_toutes_archives": 1907433
 }
