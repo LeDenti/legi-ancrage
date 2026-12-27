@@ -41,6 +41,14 @@ The normalised text is the content of `BLOC_TEXTUEL/CONTENU`: every tag boundary
 
 Anchoring account: `rahtLBbNdRHKT7FfvxcRXPkzptGUAkd8Dh` (since 3 December 2026).
 
+**Daily snapshot (since 26 December 2026).** The daily root proves that a text was published. After each delivery day, `photo.py` also computes the root of the **whole** consolidated law (about 1.84 million versions), where each leaf carries the period in force:
+
+```
+leaf v2 = SHA-256("legi-ancrage/v2\n" + LEGIARTI + "\n" + START_DATE + "\n" + END_DATE + "\n" + STATE + "\n" + leaf_v1_hex)
+```
+
+This proves that an article was in force on a given day: `START_DATE <= day < END_DATE`. The state is informative only (an article in force can be `ABROGE_DIFF`). DILA's deletions are applied. When the same LEGIARTI exists in two places with a different text or period (399 cases on 25 December 2026, none in a code), the snapshot does not decide: state `CONTRADICTOIRE`, empty dates. Arweave copies: [`arweave_photos.jsonl`](arweave_photos.jsonl). Roots: [`photos.jsonl`](photos.jsonl); anchors: [`ancrages_photos.jsonl`](ancrages_photos.jsonl) (memo `legi/photo/<day>`). Proof of an article in the latest snapshot: `python3 -I photo.py preuve LEGIARTI...`. The snapshots of 8 November to 25 December 2026 were computed and anchored on 26 December, and carry that date.
+
 **Arweave copy of every root (since 10 December 2026).** After anchoring, `arweave/copie_arweave.mjs` stores a small JSON record per day on Arweave (root, leaves, XRPL transaction), within the Turbo upload service's free tier (about 625 bytes; the script stops rather than pay). Their ids are in [`arweave.jsonl`](arweave.jsonl). Arweave keeps the upload date even if the testnet is wiped again.
 
 **Testnet reset.** The XRPL testnet was wiped between 25 and 26 November 2026: the former account `rD1WDd7X4dEjaTDJ1UXPyBzUpiSiZbTGrX` and its 20 anchoring transactions (8-25 Nov) no longer exist. `ancre.py` now detects this on its own: it archives the old keys and anchors ([`ancrages-testnet-efface-2026-12-03.jsonl`](ancrages-testnet-efface-2026-12-03.jsonl), kept as history), creates fresh faucet accounts and re-anchors every root; each reset is logged in [`reinitialisations.jsonl`](reinitialisations.jsonl). New anchors carry the re-anchoring date. For the original date of the 8-23 Nov roots, the copy stored on Arweave on 24 November remains: transaction `qZRLrgFaw-RFCwJuXtmRArdCs8uOmndn7EFKpEgPJkc`. Every transaction can be read at `https://testnet.xrpl.org/transactions/<hash>`. The full list, kept up to date by the daily run, is in [`ancrages.jsonl`](ancrages.jsonl) and in the table of the French [README](README.md#3-ancrage-sur-le-testnet-xrpl-ancrepy).

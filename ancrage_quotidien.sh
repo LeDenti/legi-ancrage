@@ -34,12 +34,45 @@ liste=$(curl -sS -m 60 "$URL") || { log "liste DILA injoignable (réessai au pro
 archives=($(print -r -- "$liste" | grep -oE '(Freemium_legi_global|LEGI)_[0-9]{8}-[0-9]{6}\.tar\.gz' | sort -u))
 [ ${#archives} -gt 0 ] || { log "liste DILA lue mais vide ?"; exit 0 }
 
+# Ce qui manque après les empreintes : photo du jour, ancrages, copies Arweave. Appelé à chaque
+# passage, pour réessayer ce qu'une coupure réseau a fait échouer. Ne fait rien si tout est à jour.
+manque() {  # $1 = registre de référence, $2 = registre à compléter ; vrai s'il manque un jour (ou une racine)
+  /usr/bin/python3 -I - "$D/$1" "$D/$2" "${3:-racine}" <<'PY'
+import json, os, sys
+def lire(f):
+    if not os.path.exists(f): return {}
+    return {x["jour"]: x for x in (json.loads(l) for l in open(f, encoding="utf-8") if l.strip())}
+a, b, champ = lire(sys.argv[1]), lire(sys.argv[2]), sys.argv[3]
+sys.exit(0 if any(j not in b or b[j][champ] != x[champ] for j, x in a.items()) else 1)
+PY
+}
+rattrape() {
+  if manque racines.jsonl photos.jsonl jour; then
+    # Photo du jour : tout le droit consolidé après ces livraisons (saute celles déjà appliquées).
+    log "photo du jour"
+    "$PY" -I "$D/photo.py" appliquer "$D"/donnees/*.tar.gz >> "$LOG" 2>&1 || log "échec de photo.py"
+  fi
+  if manque racines.jsonl ancrages.jsonl || manque photos.jsonl ancrages_photos.jsonl; then
+    log "ancrage des racines manquantes sur le testnet"
+    "$PY" -I "$D/ancre.py" >> "$LOG" 2>&1 || log "échec d'ancre.py (réessai au prochain passage)"
+    "$PY" -I "$D/maj_readme.py" >> "$LOG" 2>&1 || log "échec de maj_readme.py"
+    log "passage terminé"
+  fi
+  # Arweave : copie de chaque racine ancrée (offre gratuite, publique et permanente). Ne fait rien
+  # quand tout est déjà copié ; s'arrête plutôt que de payer.
+  if { manque ancrages.jsonl arweave.jsonl || manque ancrages_photos.jsonl arweave_photos.jsonl } &&
+     [ -f "$D/arweave/copie_arweave.mjs" ] && [ -d "$D/arweave/node_modules" ]; then
+    /opt/homebrew/bin/node "$D/arweave/copie_arweave.mjs" >> "$LOG" 2>&1 || log "échec de la copie Arweave (réessai au prochain passage)"
+  fi
+}
+
 # Livraisons pas encore empreintes (absentes de mesures.json).
 nouvelles=()
 for f in $archives; do
   grep -q "\"$f\"" "$D/mesures.json" 2>/dev/null || nouvelles+=("$f")
 done
 if [ ${#nouvelles} -eq 0 ]; then
+  rattrape
   # Rule in force (~/legi-verifie): publish newly anchored days, and retry a publication
   # that failed. Runs on every passage; it does nothing when the site is up to date.
   if [ -x "$HOME/legi-verifie/outils/maj_quotidienne.sh" ]; then
@@ -63,7 +96,6 @@ telecharge() {  # $1 = nom d'archive ; reprend un téléchargement interrompu
 # On recalcule chaque jour touché avec TOUTES ses archives (un freeze et la
 # mise à jour du même jour forment un seul arbre).
 jours=($(for f in $nouvelles; do print -r -- "$f" | grep -oE '[0-9]{8}' | head -1; done | sort -u))
-fait=0
 for jour in $jours; do
   du_jour=()
   for f in $archives; do
@@ -71,24 +103,10 @@ for jour in $jours; do
   done
   [ ${#du_jour} -gt 0 ] || continue
   log "empreintes du jour $jour : ${du_jour[*]:t}"
-  if "$PY" -I "$D/empreintes.py" "${du_jour[@]}" >> "$LOG" 2>&1; then
-    fait=1
-  else
-    log "échec d'empreintes.py pour $jour"
-  fi
+  "$PY" -I "$D/empreintes.py" "${du_jour[@]}" >> "$LOG" 2>&1 || log "échec d'empreintes.py pour $jour"
 done
 
-if [ $fait = 1 ]; then
-  log "ancrage des racines manquantes sur le testnet"
-  "$PY" -I "$D/ancre.py" >> "$LOG" 2>&1 || log "échec d'ancre.py"
-  "$PY" -I "$D/maj_readme.py" >> "$LOG" 2>&1 || log "échec de maj_readme.py"
-  log "passage terminé"
-fi
-# Arweave : copie de chaque racine ancrée (offre gratuite, publique et permanente). Ne fait rien
-# quand tout est déjà copié ; s'arrête plutôt que de payer.
-if [ -f "$D/arweave/copie_arweave.mjs" ] && [ -d "$D/arweave/node_modules" ]; then
-  /opt/homebrew/bin/node "$D/arweave/copie_arweave.mjs" >> "$LOG" 2>&1 || log "échec de la copie Arweave"
-fi
+rattrape
 # Rule in force (~/legi-verifie): publish newly anchored days, and retry a publication
 # that failed. Runs on every passage; it does nothing when the site is up to date.
 if [ -x "$HOME/legi-verifie/outils/maj_quotidienne.sh" ]; then

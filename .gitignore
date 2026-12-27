@@ -15,3 +15,6 @@ launchd/com.code-bonobo.legi-ancrage.plist
 
 # copie Arweave : dépendances npm (réinstallables), la clé est dans cles/
 arweave/node_modules/
+
+# état courant du droit consolidé (photo.py), refait depuis les archives DILA
+photo/

@@ -62,6 +62,23 @@ vigueur ; la balise `VERSIONS` relie entre elles les versions d'un même article
 | Mise à jour `LEGI_20261207-212957` | 19 168 655 o | 4 462 | 955 | 238 |
 | Mise à jour `LEGI_20261208-215442` | 21 029 514 o | 5 073 | 796 | 230 |
 | Mise à jour `LEGI_20261209-215857` | 8 785 549 o | 3 286 | 1 618 | 331 |
+| Mise à jour `LEGI_20261210-221953` | 10 430 157 o | 2 959 | 899 | 340 |
+| Mise à jour `LEGI_20261211-214211` | 13 620 342 o | 4 339 | 849 | 231 |
+| Mise à jour `LEGI_20261212-211306` | 1 627 089 o | 518 | 109 | 121 |
+| Mise à jour `LEGI_20261213-212749` | 2 927 543 o | 951 | 221 | 221 |
+| Mise à jour `LEGI_20261214-215912` | 7 383 747 o | 2 951 | 1 089 | 400 |
+| Mise à jour `LEGI_20261215-215752` | 5 713 434 o | 1 989 | 482 | 169 |
+| Mise à jour `LEGI_20261216-221227` | 9 101 250 o | 4 238 | 1 586 | 494 |
+| Mise à jour `LEGI_20261217-214803` | 5 645 976 o | 1 941 | 632 | 233 |
+| Mise à jour `LEGI_20261218-213518` | 5 891 061 o | 3 399 | 1 499 | 274 |
+| Mise à jour `LEGI_20261219-212351` | 1 584 856 o | 557 | 154 | 117 |
+| Mise à jour `LEGI_20261220-212727` | 1 831 632 o | 596 | 192 | 232 |
+| Mise à jour `LEGI_20261221-220843` | 8 314 360 o | 3 488 | 1 363 | 369 |
+| Mise à jour `LEGI_20261222-213619` | 5 083 738 o | 2 078 | 713 | 184 |
+| Mise à jour `LEGI_20261223-220122` | 4 857 068 o | 2 659 | 1 046 | 315 |
+| Mise à jour `LEGI_20261224-221423` | 7 369 159 o | 3 975 | 1 291 | 345 |
+| Mise à jour `LEGI_20261225-201430` | 29 659 o | 34 | 31 | 2 |
+| Mise à jour `LEGI_20261226-212654` | 1 806 074 o | 618 | 180 | 186 |
 
 Dans le freeze :
 
@@ -133,6 +150,14 @@ Les clés sont créées au robinet testnet à la première exécution et rangée
 
 Compte ancreur testnet : `rahtLBbNdRHKT7FfvxcRXPkzptGUAkd8Dh` (depuis le 03/12/2026).
 
+**Photo du jour (depuis le 26/12/2026).** La racine quotidienne ci-dessous prouve qu'un texte a été publié. `photo.py` calcule en plus, après chaque jour de livraison, la racine de **tout** le droit consolidé (environ 1,84 million de versions), où chaque feuille contient aussi la période de vigueur :
+
+```
+feuille v2 = SHA-256("legi-ancrage/v2\n" + LEGIARTI + "\n" + DATE_DEBUT + "\n" + DATE_FIN + "\n" + ÉTAT + "\n" + feuille_v1_hex)
+```
+
+On peut donc prouver qu'un article était en vigueur un jour donné : `DATE_DEBUT ≤ jour < DATE_FIN`. L'état n'est qu'indicatif (un article en vigueur peut être `ABROGE_DIFF`). Les suppressions livrées par la DILA sont appliquées. Quand un même LEGIARTI existe à deux endroits avec un texte ou une période différents (399 cas au 25/12/2026, aucun dans un code), la photo ne tranche pas : état `CONTRADICTOIRE`, dates vides. Copies Arweave : [`arweave_photos.jsonl`](arweave_photos.jsonl). Racines : [`photos.jsonl`](photos.jsonl) ; ancrages : [`ancrages_photos.jsonl`](ancrages_photos.jsonl) (mémo `legi/photo/<jour>`). Preuve d'un article dans la dernière photo : `python3 -I photo.py preuve LEGIARTI…`. Les photos du 08/11 au 25/12/2026 ont été calculées et ancrées le 26/12 : elles portent cette date-là.
+
 **Copie Arweave de chaque racine (depuis le 10/12/2026).** Après l'ancrage, `arweave/copie_arweave.mjs` dépose sur Arweave une petite fiche JSON par jour (racine, feuilles, transaction XRPL), dans l'offre gratuite du service Turbo (environ 625 octets ; le script s'arrête plutôt que de payer). Les identifiants sont dans [`arweave.jsonl`](arweave.jsonl). Arweave garde la date d'envoi même si le testnet est de nouveau effacé.
 
 **Remise à zéro du testnet (constatée le 03/12/2026).** Le testnet XRPL a été effacé entre le 25/11 au soir et le 26/11 : l'ancien compte `rD1WDd7X4dEjaTDJ1UXPyBzUpiSiZbTGrX` et ses 20 transactions d'ancrage (08→25/11) n'existent plus. `ancre.py` détecte désormais ce cas tout seul : il archive les anciennes clés et les anciens ancrages ([`ancrages-testnet-efface-2026-12-03.jsonl`](ancrages-testnet-efface-2026-12-03.jsonl), gardés comme historique), crée des comptes neufs au robinet et ré-ancre toutes les racines ; chaque remise à zéro est notée dans [`reinitialisations.jsonl`](reinitialisations.jsonl). Les nouveaux ancrages portent la date du ré-ancrage. Pour la date d'origine des racines du 08 au 23/11, il reste la copie déposée sur Arweave le 24/11 : transaction `qZRLrgFaw-RFCwJuXtmRArdCs8uOmndn7EFKpEgPJkc`.
@@ -171,6 +196,23 @@ Compte ancreur testnet : `rahtLBbNdRHKT7FfvxcRXPkzptGUAkd8Dh` (depuis le 03/12/2
 | 2026-12-07 (LEGI_20261207-212957) | 4 462 | `0fab0ba49bf981af3cb79ba6c27749cf23dac67aee7de28a50322b5e6681b16d` | `167AF9BF850D57AC06161C020F44C85647B2796CCADBDF011AC87B136E38F326` | 305632 | 2026-12-07T21:00:30Z |
 | 2026-12-08 (LEGI_20261208-215442) | 5 073 | `04af2f95590d031692f28dc6245177abcd3d5cb7eabf0c082a20b7c5d26eddb0` | `9FCB3F3EE3D0DF8A390CBEBF6D7E3198E9FAF14990B39135A98A7364F0E8565A` | 331335 | 2026-12-08T21:00:21Z |
 | 2026-12-09 (LEGI_20261209-215857) | 3 286 | `9c9d6e002761748130742cfc4fa36ffe0b1ba3811783be2298e2de61ae9e8097` | `F09D0011F153FD88AC11844A8D75D491109175CA102746E3E61BDBB297E6E758` | 357224 | 2026-12-09T21:30:50Z |
+| 2026-12-10 (LEGI_20261210-221953) | 2 959 | `9c09f29f1662f42260bf4eec56d7a894b1869bf6428c0ac614658e00dec34c46` | `4E89C0076C05000B33BBF460F302BDAB8CD08ACA6CBA70657106678984268F99` | 385591 | 2026-12-10T23:00:50Z |
+| 2026-12-11 (LEGI_20261211-214211) | 4 339 | `19dda975aed7224d9414db09cbc803d4cc5f3077dd89aeaadfc1753f852e1794` | `23CF769C629D1BEAF4EC2F0BC87CBCB471372F9BE9A10D9E517CBF6A36D89E0E` | 410336 | 2026-12-11T21:01:12Z |
+| 2026-12-12 (LEGI_20261212-211306) | 518 | `0dd0c8d2c310c38534e1719baf8a1c896c8ea25b6f11f2067dfdfde38d44b477` | `542AE987524C6B36C00891D52EE998C84D5306020B26DF168ED2C0686DD9B908` | 437378 | 2026-12-12T20:30:20Z |
+| 2026-12-13 (LEGI_20261213-212749) | 951 | `f5c2a245a20b5c09829bd1c50211c08579893ca197d2bf4e571453e274c48b5f` | `F146EAC294617CFA1F27E5D65B4C2E07FA0F870E12DA38D14242CBD5F87C5540` | 465353 | 2026-12-13T21:00:30Z |
+| 2026-12-14 (LEGI_20261214-215912) | 2 951 | `561e036f6ea5233202315ce9253b6897463c0bb1f5292dcaed32c99d0fecc4e0` | `AFF771FBDDDD98ED51C6E518E9BD56ACAC4A0459A99901623D5542B6CF918DC2` | 493229 | 2026-12-14T21:30:52Z |
+| 2026-12-15 (LEGI_20261215-215752) | 1 989 | `d3c5708887e5217bdd4da7982848baa658935a6cc79881fa42353ea89be60ad7` | `ABBC63E86B44B7FD45F4AC6DC83CC6B03CD77DC1A069E1C3BFED80A4D8F0CAFD` | 520262 | 2026-12-15T21:30:12Z |
+| 2026-12-16 (LEGI_20261216-221227) | 4 238 | `ad8defdc53ac27754a9dae6dd32c1ce7cf30c90a0d05f2b257172324cf6fd065` | `32F5C3C84F7AA8ED4289BA918713AAA1104E26A85B2866754BD0A2C9E381D905` | 548252 | 2026-12-16T22:30:22Z |
+| 2026-12-17 (LEGI_20261217-214803) | 1 941 | `5f345283f4394d8658f8147e903c26061918781ff404835fa55ca82cb5e0f706` | `20DBB8890734C631486A600156B2353B6064AF763BC9F2B2F1C9E0C5BD825AD8` | 574255 | 2026-12-17T21:30:21Z |
+| 2026-12-18 (LEGI_20261218-213518) | 3 399 | `91c9b6c80d2d7039007e9c7005ddf5cb9d3d46b4a25b2322dda84b6d32961da2` | `1E4CDEB550D68449CCDE0F812DB145EC5B959C7E2D405D7EB08A68FF13EE7037` | 603196 | 2026-12-18T23:30:20Z |
+| 2026-12-19 (LEGI_20261219-212351) | 557 | `7952c939f65616a6722b6475e703c644cf09c09eba19664cd937c82f216ebc6a` | `5D2BA9C79D62FB39FBF4BC5936AD57DAFA634BF6918EB656BF6EB9DEF8EC79A3` | 627247 | 2026-12-19T20:30:20Z |
+| 2026-12-20 (LEGI_20261220-212727) | 596 | `5e202d8747c0f32adb08b2a0bf4536ef09044329bf39058565bd52780e0a3a88` | `75A3E9285D6591843199D107DED06097F57D9AC64C26B5D45AB13A14CF8EE464` | 655576 | 2026-12-20T21:00:20Z |
+| 2026-12-21 (LEGI_20261221-220843) | 3 488 | `221ad2f4c3d8739f8b3911b300347f579f1c13fbafbdc6bf8cf75a58b7e3e35b` | `9D896028FBF41CA1E68DB968E7E4E3FD1078FDD7F4D8F59FDD731DD7E1FA0033` | 683499 | 2026-12-21T21:30:30Z |
+| 2026-12-22 (LEGI_20261222-213619) | 2 078 | `7526a70639b5fbea0695f556c754d70dfc0322af97ebaf9def805e2a4119cafb` | `13BD447942A147B6618F23DD3BCE2C9158477360C4EAFCDDE290425658390873` | 710332 | 2026-12-22T21:00:21Z |
+| 2026-12-23 (LEGI_20261223-220122) | 2 659 | `4efc2a7b9d5c4bd78444090972ad5b422583574ad37d4c9dcced9795f70b4efb` | `9A6E283B07A7F79412655A924D81F276B97FA2F3B0870DCAA897F44FFAD9296E` | 737876 | 2026-12-23T21:30:22Z |
+| 2026-12-24 (LEGI_20261224-221423) | 3 975 | `43135661bceffee5e9677275ec732042c3e0ad97b54338443c875633ddab393e` | `9DE4F1F799260B5C02CA3FA9B269AC482D1EC777ECE601BAE84A59D8E9C79879` | 765125 | 2026-12-24T21:30:13Z |
+| 2026-12-25 (LEGI_20261225-201430) | 34 | `4876bb09d5ec40ea1378383ea5d197ae94d5ff0919ec6c5086940fc12e64a914` | `988A2E529086E803375D3CE219DD906D04C3AFE2348A5713A38C1527C71AC84B` | 789913 | 2026-12-25T19:31:33Z |
+| 2026-12-26 (LEGI_20261226-212654) | 618 | `4f43132cc470704a62034965c3d5d9bcaa44a99452f9662c7430ebe7c1af6682` | `75096F22D8DF2F82956D96F44673BE31D128E705CC8F756E6E8343E67915626F` | 818655 | 2026-12-26T21:00:22Z |
 
 Chaque transaction se lit sur <https://testnet.xrpl.org/transactions/HASH>.
 Le détail est dans [`ancrages.jsonl`](ancrages.jsonl).
