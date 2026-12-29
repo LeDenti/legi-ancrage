@@ -1314,7 +1314,58 @@
       "versions_sans_fin": 180,
       "versions_sans_texte": 0,
       "xml_illisibles": 0
+    },
+    "LEGI_20261227-212704.tar.gz": {
+      "articles_distincts": 262,
+      "debut_max": "2999-01-01",
+      "debut_min": "1804-03-21",
+      "etats": {
+        "?": 8,
+        "ABROGE": 5,
+        "ABROGE_DIFF": 7,
+        "MODIFIE": 865,
+        "MODIFIE_MORT_NE": 19,
+        "TRANSFERE": 5,
+        "VIGUEUR": 247,
+        "VIGUEUR_DIFF": 8
+      },
+      "fichiers_article_ignores": 0,
+      "jour": "2026-12-27",
+      "membres_tar": 6871,
+      "octets": 3942142,
+      "secondes": 0.5,
+      "textes_versions": 168,
+      "versions": 1164,
+      "versions_sans_fin": 262,
+      "versions_sans_texte": 0,
+      "xml_illisibles": 0
+    },
+    "LEGI_20261228-223934.tar.gz": {
+      "articles_distincts": 1801,
+      "debut_max": "2999-01-01",
+      "debut_min": "1950-04-30",
+      "etats": {
+        "?": 214,
+        "ABROGE": 106,
+        "ABROGE_DIFF": 215,
+        "MODIFIE": 3478,
+        "MODIFIE_MORT_NE": 87,
+        "PERIME": 3,
+        "TRANSFERE": 23,
+        "VIGUEUR": 1086,
+        "VIGUEUR_DIFF": 332
+      },
+      "fichiers_article_ignores": 0,
+      "jour": "2026-12-28",
+      "membres_tar": 23208,
+      "octets": 13436233,
+      "secondes": 1.8,
+      "textes_versions": 566,
+      "versions": 5544,
+      "versions_sans_fin": 1618,
+      "versions_sans_texte": 0,
+      "xml_illisibles": 0
     }
   },
-  "total_versions_toutes_archives": 1944723
+  "total_versions_toutes_archives": 1951431
 }
